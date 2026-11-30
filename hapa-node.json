@@ -1,4 +1,7 @@
 {
+  "id": "hapa-song-registry",
+  "name": "Hapa Song Registry",
+  "intention": "Local Electron music/stem registry with optional loopback API, Web Audio workbench, lyric timing, and provenance-preserving registry data.",
   "node_type": "hapa-song-registry",
   "display_name": "Hapa Song Registry",
   "description": "Local Electron music/stem registry with optional loopback API, Web Audio workbench, lyric timing, and provenance-preserving registry data.",
