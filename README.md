@@ -218,3 +218,7 @@ Local registry for Hapa songs, Suno/imported audio assets, lyrics, prompts, timi
 
 [Open the Hapa Node Atlas demo](https://calderwong.github.io/hapa-node-atlas/)
 <!-- HAPA_NODE_ATLAS_DEMO:END -->
+
+## Documentation index
+
+See the [documentation index](docs/INDEX.md) for the operating contracts, source boundaries, and verification procedures.
