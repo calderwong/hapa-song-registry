@@ -28,7 +28,7 @@
 ## Safe Edit Boundaries
 
 - Do not commit local Suno audio, stems, generated timing caches, SQLite registries, large derivatives, or private lyric/source exports.
-- Preserve local-path provenance carefully, but strip or vault-manifest private absolute paths before public release.
+- Preserve local-path provenance carefully, but strip or vault-manifest private absolute paths before a commit.
 - Keep Electron preload boundaries narrow; renderer code should not gain broad filesystem access without a clear operator reason.
 - Treat generated registry JSON/SQLite as rebuildable operational state, not canonical source code.
 - Audio derivatives and telemetry belong in `hapa-vault` or Hypercore transfer batches.
@@ -49,7 +49,7 @@
 - Before committing, inspect the worktree and staged diff, then stage only the files intended for the task.
 - Never commit credentials, runtime databases, logs, generated media, build outputs, private payloads, or workstation-specific absolute paths.
 - Use a focused commit message, preserve the repository's configured identity, and never rewrite global Git identity settings.
-- A commit does not authorize a push, merge, deployment, or other external action; those require the task's explicit authority.
+- Push what you commit, at once. Code and documentation always sync to this repository's home on GitHub, public or private, and nobody asks Calder about it. Data that a running copy made follows `.hapa/sync.json`; without a rule it stays. Keys never go. Never force. The rule: [Code, documentation and data](https://github.com/calderwong/hapa/blob/main/docs/CODE_DOCS_AND_DATA.md).
 - If required verification fails, the task is not complete: keep the failure visible and report the blocker.
 
 ## Verification
@@ -60,7 +60,7 @@ npm run check
 npm run api
 ```
 
-Before public release, inspect `data/`, audio paths, lyric roots, and generated derivatives for private or heavy assets.
+Before a commit, inspect `data/`, audio paths, lyric roots, and generated derivatives for private or heavy assets.
 
 
 ## New Application Build Gate
