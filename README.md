@@ -94,6 +94,16 @@ npm run check
 
 Do not use the full rebuild for one or a bounded set of exported songs. The active meaning of **“Update the Echo Album”**, including mandatory MP3, WAV, stems, lyrics, measured analysis, and Director-script gates, is defined in [`docs/ECHO_ALBUM_UPDATE_CONTRACT.md`](docs/ECHO_ALBUM_UPDATE_CONTRACT.md). Use `scripts/audit_echo_album.py` for a manifest-scoped completeness report, `scripts/heal_echo_album_inventory.py` for exact-ID local recovery, and repeatable `scripts/update_registry_song.py --song-id <id> --apply` arguments for one atomic targeted sync. These commands default to dry-run and reject invalid containers, stale provenance hashes, mismatched IDs, synthetic timing, and low-confidence timing evidence.
 
+## Register a local Studio collection
+
+Run `python3 scripts/studio_wavs.py MANIFEST` to verify an external WAV collection against an existing registry. Add `--apply` to append it in place. The command does not contact the provider or add tracks to any album. The local manifest stays outside source control.
+
+Use schema `hapa.studio-wavs.v1`, the absolute directory in `root` and a `recordings` array. Each entry carries a full lowercase Suno UUID in `id`, its matching song `url`, a `title`, WAV basename in `file`, `bytes`, `seconds`, `hz`, `channels`, `bits`, `sha256`, an array of `authors` and a `provenance` object. Include `lyricAuthors`, `sourceIds`, `kind`, `model`, `prompt`, `style`, `exclude` and `createdAt` when known. Keep unconfirmed inputs as reference material under provenance. Keep distinct take IDs even when titles coincide.
+
+The importer checks RIFF frames and hashes before writing. It preserves the existing song and stem rows, history, timing and telemetry. Identical receipts can be submitted again. Resolve conflicting IDs or changed receipts at the source. The ignored `data/studio-songs.local.json` carries the verified sources into future rebuilds, which require the drive. Files remain in the declared directory. Manifests are limited to 16 MiB.
+
+To undo, close local writers, retain the current files and restore the matching `registry.json`, `hapa_registry.sqlite` and any prior `studio-songs.local.json` from the reported backup directory together. If the snapshot has no sidecar, move the new sidecar into the retained set. Keep subsequent library changes separate and replay them after restoring. Check with `npm run verify` before reopening the app.
+
 ## Analyze lyric timings
 
 ```bash

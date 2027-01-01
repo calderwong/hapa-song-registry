@@ -590,6 +590,14 @@ def build_registry(library_root=DEFAULT_LIBRARY, project_root=DEFAULT_PROJECT, l
         if isinstance(clip, dict) and clip.get('id'):
             clips_by_id[clip['id']] = merge_clip(clips_by_id.get(clip['id'], {}), clip)
     songs, stems = normalize_clips(list(clips_by_id.values()), library_root)
+    studio_path = project_root / 'data' / 'studio-songs.local.json'
+    if studio_path.exists():
+        # Validate the external sources before allowing a full rebuild to replace the index.
+        from studio_wavs import read_manifest, studio_songs, append_studio
+        studio, _ = studio_songs(read_manifest(studio_path))
+        if {s['id'] for s in stems} & {s['id'] for s in studio}:
+            raise ValueError('A Studio recording ID matches a stem')
+        append_studio(songs, studio)
     stems_by_parent = defaultdict(list)
     for stem in stems:
         stems_by_parent[stem.get('parentId')].append(stem)
@@ -650,7 +658,7 @@ def build_lyric_masters(songs, stems, external_lyrics):
             'lyricsFingerprint': fp,
             'sourceTitle': source.get('title') or 'Untitled',
             'lyrics': source.get('lyrics') or '',
-            'authors': list(DEFAULT_AUTHORS),
+            'authors': list(source.get('lyricAuthors') or source.get('authors') or DEFAULT_AUTHORS),
             'variations': variations,
             'variationCount': len(variations),
         })
@@ -815,9 +823,12 @@ def write_sqlite(registry, db_path):
     create index idx_audio_telemetry_events_song_type on audio_telemetry_events(song_id, event_type);
     ''')
     generated_at = registry.get('generatedAt')
-    for author in DEFAULT_AUTHORS:
+    all_authors = dict.fromkeys(DEFAULT_AUTHORS)
+    for row in registry['songs'] + registry['stems']:
+        all_authors.update(dict.fromkeys(row.get('authors', [])))
+    for author in all_authors:
         cur.execute('insert into authors values(?,?)', (stable_id('author', author), author))
-    author_ids = {name: stable_id('author', name) for name in DEFAULT_AUTHORS}
+    author_ids = {name: stable_id('author', name) for name in all_authors}
     for m in registry.get('lyricMasters', []):
         cur.execute('insert into lyric_masters values(?,?,?,?,?,?)', (m['id'], m.get('lyricsFingerprint'), m.get('sourceTitle'), m.get('lyrics'), json.dumps(m.get('authors', []), ensure_ascii=False), m.get('variationCount', 0)))
         for v in m.get('variations', []):
